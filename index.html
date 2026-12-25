@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Line builder produksi</title>
+<meta name="claude:search" content="Builder layout line produksi 3D: susun meja jig, robot, mesin, dan conveyor di line dengan panjang pasti, rel otomatis mengisi sisa sampai milimeter. Jig di atas meja bisa dibuat beda-beda bentuk sarang, klem, dan ukuran produknya. Layout dari ZWCAD atau AutoCAD bisa diimpor lewat file DWG, DXF, atau screenshot. Foto mesin atau printer bisa diubah jadi model 3D. Ada penggaris interaktif, tampak atas, simulasi aliran, daftar potong rel, ekspor DXF dan GLB. Factory layout planner, conveyor line designer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--up:light-dark(#f6f7f8,#1e2023);--ink:light-dark(#0c0d0e,#f0f1f2);--dim:light-dark(#565b61,#a2a8ae);--line:light-dark(#c3c7cb,#383c41);--or:#ff4f00;--ort:light-dark(#b93a00,#ff7a3d);--rail:light-dark(#cfd3d7,#33373c);--blk:light-dark(#0c0d0e,#f0f1f2);--blkt:light-dark(#fff,#0c0d0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Geist,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 372px;grid-template-areas:"h h" "s p" "r r"}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input,textarea{background:var(--up);border:1px solid var(--line);border-radius:7px;min-height:40px;padding:0 12px}
+input,textarea{width:100%;font-size:16px}textarea{padding:9px 12px;resize:vertical;display:block}
+select{width:100%}
+button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.go{background:var(--or);border-color:var(--or);color:#190800;font-weight:600}
+header{grid-area:h;display:flex;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:19px;line-height:1.1;margin:0 auto 0 0;font-weight:600}
+header select{width:auto}
+#undo,#redo{width:44px;padding:0}
+#stage{grid-area:s;position:relative;overflow:hidden;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;outline-offset:-3px}
+#lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lab b{position:absolute;left:0;top:0;white-space:nowrap;font:500 13px/1 Geist,sans-serif;padding:4px 6px;border-radius:4px;background:var(--up);color:var(--ink);will-change:transform}
+#lab b.t{background:var(--blk);color:var(--blkt)}#lab b.i{background:var(--or);color:#190800}
+.float{position:absolute;display:flex;gap:4px;left:12px;top:12px;flex-wrap:wrap;right:12px;pointer-events:none}.float>*{pointer-events:auto}
+.float button{padding:0 11px}.on{background:var(--blk)!important;color:var(--blkt)!important;border-color:var(--blk)!important}
+#simbox{position:absolute;left:12px;bottom:12px;background:var(--up);border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:14px;max-width:calc(100% - 24px)}
+#jobbar{position:absolute;left:12px;right:12px;top:62px;margin:auto;width:fit-content;display:flex;gap:12px;align-items:center;background:var(--or);color:#190800;padding:8px 8px 8px 14px;border-radius:7px;z-index:2}#jobbar button{color:var(--ink);flex:none}
+#toast{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);background:var(--blk);color:var(--blkt);padding:10px 14px;border-radius:7px;display:none;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 24px);z-index:3}
+#toast button{flex:none}
+#panel{grid-area:p;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#tabs{display:grid;grid-template-columns:repeat(4,auto);border-bottom:1px solid var(--line)}
+#tabs button{border:0;border-radius:0;background:none;padding:0 6px;min-height:46px;color:var(--dim);font-size:14px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--or)}
+#body{overflow:auto;padding:16px;flex:1}
+h2{font-size:17px;line-height:1.2;margin:0 0 10px;font-weight:600}h2:not(:first-child){margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+p{margin:0 0 12px}.dim{color:var(--dim);font-size:14px}
+label{display:block;font-size:14px;color:var(--dim)}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.g{display:grid;gap:10px;margin-bottom:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.row button{flex:1 1 auto}
+.lib{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lib button{display:grid;padding:8px;text-align:left;gap:4px;align-content:start;line-height:1.25}
+.lib img{width:100%;aspect-ratio:4/3;object-fit:contain;display:block}.lib small{color:var(--dim);font-size:13px}
+.lib div{position:relative;display:grid}.lib .x{position:absolute;right:4px;top:4px;min-height:32px;width:32px;padding:0;text-align:center}
+#drop{border:2px dashed var(--line);border-radius:9px;min-height:136px;display:grid;place-content:center;text-align:center;cursor:pointer;padding:14px;margin-bottom:12px;color:var(--ink);font-size:15px}
+#drop:hover,#drop.over,#drop:focus-within{border-color:var(--or)}#drop input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.th{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.th button{padding:0;overflow:hidden;width:76px;height:76px}.th img{width:100%;height:100%;object-fit:cover;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}th,td{text-align:right;padding:7px 0 7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;padding-left:0}th{color:var(--dim);font-weight:500}
+.bar{display:flex;height:26px;background:var(--rail);border-radius:3px;overflow:hidden;gap:1px;margin:3px 0 9px}.bar i{background:var(--blk);color:var(--blkt);font-style:normal;font-size:13px;overflow:hidden;text-align:center;line-height:26px;white-space:nowrap}
+.warn{border:1px solid var(--or);border-radius:7px;padding:10px 12px;margin-bottom:16px;font-size:14px}.warn ul{margin:6px 0 0;padding-left:18px}
+#ruler{grid-area:r;border-top:1px solid var(--line);padding:12px 16px 10px;background:var(--bg)}
+#read{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}
+#eq{font-size:clamp(19px,2.6vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}#eq span{font-size:.55em;color:var(--dim);margin-inline:.25em .5em}
+#ok{margin-left:auto;font-size:14px}#ok.bad{color:var(--ort)}
+#lines{display:flex;gap:6px;flex-wrap:wrap}#lines:empty{display:none}#lines button{min-height:32px;padding:0 10px;font-size:14px}
+#track{position:relative;height:50px;background:var(--rail);border-radius:3px;touch-action:none}
+#track button{position:absolute;top:0;height:100%;min-height:0;padding:0 6px;border-radius:0;border:0;border-right:1px solid var(--bg);background:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;line-height:1.2;touch-action:none}
+#track .b{background:var(--blk);color:var(--blkt);cursor:grab}#track button.sel{background:var(--or);color:#190800}
+#track button b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+#ticks{position:relative;height:28px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;overflow:hidden}
+#ticks i{position:absolute;top:0;width:1px;height:6px;background:var(--dim)}#ticks i.M{height:11px;background:var(--ink)}#ticks span{position:absolute;top:10px;padding-left:3px;white-space:nowrap}
+#menu{position:relative}#menu div{position:absolute;right:0;top:44px;display:grid;gap:4px;padding:8px;background:var(--up);border:1px solid var(--line);border-radius:9px;z-index:5;width:260px}#menu div button{text-align:left}
+#boot{position:absolute;inset:0;display:grid;place-content:center;color:var(--dim);pointer-events:none;text-align:center;padding:16px}
+@media(max-width:860px){
+body{height:auto;min-height:100%;grid-template:auto 46vh auto auto/minmax(0,1fr);grid-template-areas:"h" "s" "r" "p"}
+#panel{border-left:0;border-top:1px solid var(--line)}#body{overflow:visible}#ok{margin-left:0;width:100%}h1{width:100%}#menu div{right:auto;left:0}
+.lib{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(420px,calc(100% - 32px))}dialog::backdrop{background:#0009}
+.map{width:100%;display:block;margin-bottom:12px}.map .tb{fill:var(--rail)}.map g{cursor:pointer}.map g rect{fill:var(--blk);stroke:var(--bg);stroke-width:6}.map text{fill:var(--blkt);text-anchor:middle;dominant-baseline:middle;pointer-events:none}.map .on rect{fill:var(--or)}.map .on text{fill:#190800}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding-block:6px;text-align:left}.li small{color:var(--dim);font-size:13px}
+.cks{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-bottom:12px}.ck{display:flex;align-items:center;gap:9px;min-height:44px;color:var(--ink)}.ck input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--or);flex:none}input[type=color]{padding:4px;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}h2:nth-child(2){margin-top:0;padding-top:0;border-top:0}
+.plan{background:var(--rail);border-radius:3px;max-height:320px}.plan g rect{stroke:var(--bg)}.plan .rel rect{fill:var(--dim)}.plan .rel text{fill:var(--bg)}.plan .ruang rect{fill:none;stroke:var(--ink)}
+a{color:var(--ort)}
+.rows>div{display:grid;grid-template-columns:26px minmax(0,1fr) 148px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.rows small{color:var(--dim);font-size:13px}.rows span{overflow-wrap:anywhere}
+#nerr{color:var(--ort);font-size:14px}#nerr:empty{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head><body>
+<header><h1>Line builder produksi</h1>
+<button id="undo" aria-label="Urungkan" title="Urungkan (Ctrl+Z)">↶</button><button id="redo" aria-label="Ulangi" title="Ulangi (Ctrl+Y)">↷</button>
+<select id="unit" aria-label="Satuan"><option value="m">meter</option><option value="cm">cm</option><option value="mm">mm</option></select>
+<button id="new">Layout baru</button>
+<select id="tpl" aria-label="Contoh layout"><option value="">Contoh layout</option><option value="dasar">Dasar 5 m</option><option value="remote">Line tes remote</option><option value="packing">Line packing 12 m</option><option value="el">Line bentuk L</option></select>
+<div id="menu"><button id="mb" aria-expanded="false">Simpan file</button><div hidden><button data-x="zip">Paket CAD (GLB, DXF, CSV)</button><button data-x="png">Gambar PNG</button><button data-x="csv">Daftar potong CSV</button><button data-x="json">Proyek JSON</button><button data-x="open">Buka proyek JSON</button></div></div>
+<input id="openf" type="file" accept=".json,application/json" hidden></header>
+<main id="stage"><canvas id="cv" tabindex="0" aria-label="Tampilan 3D layout"></canvas><div id="lab" aria-hidden="true"></div><div id="boot">Menyiapkan bengkel 3D…</div>
+<div class="float"><button data-v="3d" class="on">3D</button><button data-v="top">Atas</button><button data-v="front">Depan</button><button id="fitb">Pas layar</button><button id="play">Jalankan</button></div>
+<div id="simbox" hidden></div><div id="jobbar" role="status" hidden><span></span><button>Berhenti</button></div><div id="toast" role="status"><span></span><button hidden></button></div></main>
+<section id="ruler" aria-label="Penggaris line"><div id="read"><div id="lines"></div><div id="eq"></div><div id="ok" role="status"></div></div><div id="track"></div><div id="ticks" aria-hidden="true"></div></section>
+<aside id="panel"><div id="tabs" role="tablist"><button role="tab" data-t="lib">Barang</button><button role="tab" data-t="foto">Foto / CAD</button><button role="tab" data-t="prop">Ukuran</button><button role="tab" data-t="cut">Potongan</button></div><div id="body"></div></aside>
+<dialog id="nd" aria-labelledby="nh"><form id="nf" novalidate><h2 id="nh">Layout baru dari nol</h2><p class="dim">Mulai dari satu line berisi rel penuh, tanpa barang. Bisa tulis satuannya, misal 7,5 m atau 600 mm.</p>
+<div class="g g2"><label>Panjang line<input id="nlen" autocomplete="off"></label><label>Lebar rel<input id="nw" autocomplete="off"></label><label>Tinggi rel<input id="nh2" autocomplete="off"></label><label>Jenis rel<select id="nrail"></select></label></div>
+<p id="nerr" role="alert"></p><p class="dim">Layout sekarang diganti, tapi bisa dibalikin lewat Urungkan. Model dari foto tetap tersimpan.</p>
+<div class="row"><button type="button" id="ncad" style="flex-basis:100%">Punya gambar CAD? Impor di sini</button><button type="button" id="nx">Batal</button><button class="go">Mulai layout</button></div></form></dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
